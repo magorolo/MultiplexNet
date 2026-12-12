@@ -1,0 +1,37 @@
+// === Entornos virtuales y cachés (no sincronizar) ===
+.venv
+venv
+env
+ENV
+__pycache__
+.pytest_cache
+.mypy_cache
+.ipynb_checkpoints
+
+// === Julia (caché local) ===
+.julia
+
+// === LaTeX (productos de compilación) ===
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+build
+
+// === C/C++ (objetos y binarios) ===
+*.o
+*.obj
+*.exe
+*.so
+*.dll
+*.a
+
+// === Archivos del sistema y editores ===
+.DS_Store
+Thumbs.db
+.vscode
+.idea

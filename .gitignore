@@ -1,0 +1,71 @@
+# ==================================================
+# ENTORNOS VIRTUALES Y DEPENDENCIAS (NUNCA SUBIR)
+# ==================================================
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+
+# ==================================================
+# PYTHON (Caché y compilados)
+# ==================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-log.txt
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ==================================================
+# JULIA (Entorno local y caché)
+# ==================================================
+.julia/
+*.jl.cov
+*.jl.mem
+# NOTA: NO ignorar Project.toml ni Manifest.toml. ¡Son necesarios para la reproducibilidad!
+
+# ==================================================
+# LATEX (Productos de compilación)
+# ==================================================
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+build/
+*.pdf  # Si no quieres versionar los PDFs generados
+
+# ==================================================
+# C / C++ (Compilados y binarios)
+# ==================================================
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+
+# ==================================================
+# SISTEMA OPERATIVO Y EDITORES
+# ==================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
