@@ -1,9 +1,7 @@
-import numpy as np, networkx as nx
-import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 import os
 
-def draw_multilayer(ax, layers, pos, skew=(0.42, 0.26), gap=1.1,
+def draw_multilayer(ax, layers, pos, skew=(0.8, 0.4), gap=0.5,
                     modified=(), node_size=7, lw=1.6):
     """2.5D schematic for an arbitrary multiplex.
     layers   : list of networkx.Graph, same node set in every layer
@@ -26,7 +24,7 @@ def draw_multilayer(ax, layers, pos, skew=(0.42, 0.26), gap=1.1,
         for n in layers[m].nodes():
             if n in layers[m+1]:
                 (xa,ya), (xb,yb) = P(*pos[n], m), P(*pos[n], m+1)
-                ax.plot([xa,xb],[ya,yb], color="0.6", lw=0.9,
+                ax.plot([xa,xb],[ya,yb], color="0.6", lw=2.0,
                         ls=(0,(2,3)), zorder=1)
 
     for m, G in enumerate(layers):                     # intra-layer edges
@@ -44,19 +42,6 @@ def draw_multilayer(ax, layers, pos, skew=(0.42, 0.26), gap=1.1,
 
     for m in range(len(layers)):
         x, y = P(x0, y0, m)
-        ax.text(x-0.05, y, rf"$\mathcal{{M}}_{{{m+1}}}$",
+        ax.text(x+0.1, y+0.1, rf"$\mathcal{{M}}_{{{m+1}}}$",
                 ha="right", va="center", fontsize=15)
     ax.set_aspect("equal"); ax.axis("off")
-
-
-# e.g. a Barabasi-Albert multiplex
-G = nx.barabasi_albert_graph(12, 2, seed=3)
-pos = nx.spring_layout(G, seed=1)          # seed -> identical in both panels
-fig, axes = plt.subplots(1, 2, figsize=(7, 3.4))
-draw_multilayer(axes[0], [G, G], pos)
-draw_multilayer(axes[1], [G, G], pos, modified=[(1, 0, 1)])
-
-
-#plt.rcParams["svg.fonttype"] = "none"     # keep text as text, editable in Inkscape
-#scheme_name=os.path.join("figures","Fig00","scheme.svg")
-#fig.savefig(scheme_name, bbox_inches="tight", transparent=True)

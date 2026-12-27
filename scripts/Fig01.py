@@ -124,17 +124,21 @@ def plot_disimilarity(i_range,n,text,filename):
     fig, ax = plt.subplots(figsize=(9,5))
     for i in i_range:
 
+        color = sm.to_rgba(abs(eps_values[i]-1))
+
         M1=(Disimilarity_all[i, n, :])   
-        ax.semilogx(t_eval, M1, color='blue', lw=1.4) #The PLOT IS HERE   
+        ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE   
 
     ax.text(2.5,0.12,text,fontsize=25)
     ax.set(**figsettings2)
     ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
 
 
-    fig.savefig(os.path.join("figures","Fig01",filename), format='svg')
+    #fig.savefig(os.path.join("figures","Fig01",filename), format='svg')
     plt.show()
 
 plot_disimilarity(range(n_eps//2), 0, r'$\varepsilon<1$', "Fig01-3.svg")
 plot_disimilarity(range(n_eps//2, n_eps), 0, r'$\varepsilon>1$', "Fig01-4.svg")
 
+print(len(eps_values))
+print(eps_values.shape)
