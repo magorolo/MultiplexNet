@@ -41,34 +41,28 @@ A_intra = np.array([[1, 0], [0, 1]])
 
 # system mod
 
-eps_values = np.linspace(0, 2, 31) # values of epsilon that we will use to run the system
+eps_values = [0.1] # values of epsilon that we will use to run the system
 n_eps = len(eps_values)
 
 Ds_all = np.zeros((len(eps_values), T_nodes, len(t_eval)))
 Tau_all = np.full((len(eps_values), T_nodes), len(t_eval))
 
-Dinf_all = np.zeros((len(eps_values), T_nodes))
-Threshold_all = np.zeros((len(eps_values), T_nodes))
-
 # reserva
 Disimilarity_all = np.zeros((len(eps_values), T_nodes, len(t_eval)))
 Dinf_all = np.zeros((len(eps_values), T_nodes))
-Threshold_all = np.zeros((len(eps_values), T_nodes))
-
-
 
 # -----------------------
 # main loop
 # -----------------------
-for i in range(len(eps_values)):
-    eps = eps_values[i]
+for i,eps in enumerate(eps_values):
+#    eps = eps_values[i]
 
     # MATRICES de acoplamiento intra-capa
     A_inter_mod = np.array([[0.0, eps],
                     [eps, 0.0]])
 
     MA = [A_inter.copy(), A_inter.copy()]
-    MA_mod  = [A_inter_mod.copy(), A_inter_mod.copy()]
+    MA_mod  = [A_inter_mod.copy(), A_inter.copy()]
 
     for n in range(T_nodes):
         # cond. inicial: todo 0 excepto la posición n
@@ -83,6 +77,13 @@ for i in range(len(eps_values)):
         Disimilarity_all[i, n, :] = Disimilarity_all_nodes(sol, sol_mod, m_layers, n_nodes)
 
     print(f"Computed eps idx {i} / {len(eps_values)-1}")
+
+Dmax_layer = np.zeros((n_eps, m_layers))
+Tau_layer = np.zeros((n_eps, m_layers))
+
+D_max = np.max(Disimilarity_all, axis=2)
+D_max_idx = np.argmax(Disimilarity_all, axis=2)
+Tau_max = t_eval[D_max_idx]
 
 # figures phases
 figsettings1 = {"xlim":(0,t_span[1]), "ylim":(0,theta_0),
@@ -109,88 +110,24 @@ plt.show()
 figsettings2 = {"xlim":(0.01,t_span[1]), "ylim":(0,0.6),
                "xlabel":r"$t$",}
 
-cmap = plt.get_cmap("viridis")
-norm_eps = mpl.colors.Normalize(vmin=0, vmax=abs(eps_values.max()-1))
-sm = mpl.cm.ScalarMappable(norm=norm_eps, cmap=cmap)
-
-Dmax_layer = np.zeros((n_eps, m_layers))
-Tau_layer = np.zeros((n_eps, m_layers))
-
-
-# fig, ax = plt.subplots(figsize=(9,5))
-# for i in range(n_eps//2):
-
-#     M1=(Disimilarity_all[i, 0, :])   
-#     color = cmap(norm_eps(abs(eps_values[i]-1)))
-
-#     ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE    
-
-#     idx_max = int(np.argmax(M1))
-#     t_max,Dmax = float(t_eval[idx_max]), float(M1[idx_max])
-#     Tau_layer[i,0],Dmax_layer[i, 0] = t_max,Dmax
-#     ax.plot(t_max,Dmax,'o',color=color) 
-
-
-# ax.text(2.5,0.12,r'$\varepsilon<1$',fontsize=25)
-# ax.set(**figsettings2)
-# ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
-
-# cbar = fig.colorbar(sm, ax=ax)
-# cbar.set_label(r"$\big|\varepsilon-1\big|$")
-# cbar.ax.tick_params(labelsize=25)
-
-# fig.savefig(os.path.join("figures","Fig00","Fig00-3.svg"), format='svg')
-# plt.show()
-
-# fig, ax = plt.subplots(figsize=(9,5))
-# for i in range(n_eps//2, n_eps):
-
-#     M1=(Disimilarity_all[i, 0, :])   
-#     color = cmap(norm_eps(abs(eps_values[i]-1)))
-
-#     ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE    
-
-#     idx_max = int(np.argmax(M1))
-#     t_max,Dmax = float(t_eval[idx_max]), float(M1[idx_max])
-#     Tau_layer[i,0],Dmax_layer[i, 0] = t_max,Dmax
-#     ax.plot(t_max,Dmax,'o',color=color) 
-
-
-# ax.text(2.5,0.12,r'$\varepsilon>1$',fontsize=25)
-# ax.set(**figsettings2)
-# ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
-
-# cbar = fig.colorbar(sm, ax=ax)
-# cbar.set_label(r"$\big|\varepsilon-1\big|$")
-# cbar.ax.tick_params(labelsize=25)
-
-# fig.savefig(os.path.join("figures","Fig00","Fig00-4.svg"), format='svg')
-# plt.show()
-
-
-
-def plot_disimilarity(i_range,text,filename):
+def plot_disimilarity(i_range,n,m,text,filename):
 
 
     fig, ax = plt.subplots(figsize=(9,5))
     for i in i_range:
 
-        M1=(Disimilarity_all[i, 0, :])   
-        color = cmap(norm_eps(abs(eps_values[i]-1)))
-
-        ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE   
+        M1=(Disimilarity_all[i, n, :])   
+        ax.semilogx(t_eval, M1, color='blue', lw=1.4) #The PLOT IS HERE   
 
     ax.text(2.5,0.12,text,fontsize=25)
     ax.set(**figsettings2)
-    ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
+    ax.set(ylabel=rf"$\overline{{\mathcal{{D}}}}_{1}^{m}(t)$")
 
-    cbar = fig.colorbar(sm, ax=ax)
-    cbar.set_label(r"$\big|\varepsilon-1\big|$")
-    cbar.ax.tick_params(labelsize=25)
 
     fig.savefig(os.path.join("figures","Fig00",filename), format='svg')
     plt.show()
 
-plot_disimilarity(range(n_eps//2), r'$\varepsilon<1$', "Fig00-3.svg")
-plot_disimilarity(range(n_eps//2, n_eps), r'$\varepsilon>1$', "Fig00-4.svg")
+plot_disimilarity(range(n_eps),0,1, r'', "Fig00-3.svg")
+plot_disimilarity(range(n_eps),3,2, r'', "Fig00-4.svg")
+
 
