@@ -23,14 +23,14 @@ from functions.functions_01 import Disimilarity_all_nodes, kuramotomlayers
 # -----------------------
 
 # time
-t_span = [0, 8]
-t_eval = np.linspace(t_span[0], t_span[1], 200)
+t_span = [0.01, 10]
+t_eval = 10**np.linspace(np.log10(t_span[0]), np.log10(t_span[1]), 300)
 
 print("running a file")
 
 # system
 
-theta_0 = np.pi / 2.8  #initial condition
+theta_0 = np.pi / 2 #initial condition
 
 n_nodes=2
 m_layers=2
@@ -41,7 +41,7 @@ A_intra = np.array([[1, 0], [0, 1]])
 
 # system mod
 
-eps_values = np.linspace(0, 0.2, 31) # values of epsilon that we will use to run the system
+eps_values = np.linspace(0, 2, 31) # values of epsilon that we will use to run the system
 n_eps = len(eps_values)
 
 Ds_all = np.zeros((len(eps_values), T_nodes, len(t_eval)))
@@ -106,7 +106,7 @@ for n in range(T_nodes):
 plt.show()
 
 # figures dissimilarity
-figsettings2 = {"xlim":(0.01,t_span[1]), "ylim":(0,1),
+figsettings2 = {"xlim":(0.01,t_span[1]), "ylim":(0,0.6),
                "xlabel":r"$t$",}
 
 cmap = plt.get_cmap("viridis")
@@ -117,28 +117,80 @@ Dmax_layer = np.zeros((n_eps, m_layers))
 Tau_layer = np.zeros((n_eps, m_layers))
 
 
-fig, ax = plt.subplots(figsize=(9,5))
-for i in range(n_eps):
+# fig, ax = plt.subplots(figsize=(9,5))
+# for i in range(n_eps//2):
 
-    M1=(Disimilarity_all[i, 0, :])   
-    color = cmap(norm_eps(abs(eps_values[i])))
+#     M1=(Disimilarity_all[i, 0, :])   
+#     color = cmap(norm_eps(abs(eps_values[i]-1)))
 
-    ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE    
+#     ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE    
 
-    idx_max = int(np.argmax(M1))
-    t_max,Dmax = float(t_eval[idx_max]), float(M1[idx_max])
-    Tau_layer[i,0],Dmax_layer[i, 0] = t_max,Dmax
-    ax.plot(t_max,Dmax,'o',color=color) 
+#     idx_max = int(np.argmax(M1))
+#     t_max,Dmax = float(t_eval[idx_max]), float(M1[idx_max])
+#     Tau_layer[i,0],Dmax_layer[i, 0] = t_max,Dmax
+#     ax.plot(t_max,Dmax,'o',color=color) 
 
 
-ax.text(2.5,0.12,r'$\varepsilon<1$',fontsize=25)
-ax.set(**figsettings2)
-ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
+# ax.text(2.5,0.12,r'$\varepsilon<1$',fontsize=25)
+# ax.set(**figsettings2)
+# ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
 
-cbar = fig.colorbar(sm, ax=ax)
-cbar.set_label(r"$\big|\varepsilon-1\big|$")
-cbar.ax.tick_params(labelsize=25)
+# cbar = fig.colorbar(sm, ax=ax)
+# cbar.set_label(r"$\big|\varepsilon-1\big|$")
+# cbar.ax.tick_params(labelsize=25)
 
-fig.savefig(os.path.join("figures","Fig00","FigureN2M2-M1-P1.svg"), format='svg')
-plt.show()
+# fig.savefig(os.path.join("figures","Fig00","Fig00-3.svg"), format='svg')
+# plt.show()
+
+# fig, ax = plt.subplots(figsize=(9,5))
+# for i in range(n_eps//2, n_eps):
+
+#     M1=(Disimilarity_all[i, 0, :])   
+#     color = cmap(norm_eps(abs(eps_values[i]-1)))
+
+#     ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE    
+
+#     idx_max = int(np.argmax(M1))
+#     t_max,Dmax = float(t_eval[idx_max]), float(M1[idx_max])
+#     Tau_layer[i,0],Dmax_layer[i, 0] = t_max,Dmax
+#     ax.plot(t_max,Dmax,'o',color=color) 
+
+
+# ax.text(2.5,0.12,r'$\varepsilon>1$',fontsize=25)
+# ax.set(**figsettings2)
+# ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
+
+# cbar = fig.colorbar(sm, ax=ax)
+# cbar.set_label(r"$\big|\varepsilon-1\big|$")
+# cbar.ax.tick_params(labelsize=25)
+
+# fig.savefig(os.path.join("figures","Fig00","Fig00-4.svg"), format='svg')
+# plt.show()
+
+
+
+def plot_disimilarity(i_range,text,filename):
+
+
+    fig, ax = plt.subplots(figsize=(9,5))
+    for i in i_range:
+
+        M1=(Disimilarity_all[i, 0, :])   
+        color = cmap(norm_eps(abs(eps_values[i]-1)))
+
+        ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE   
+
+    ax.text(2.5,0.12,text,fontsize=25)
+    ax.set(**figsettings2)
+    ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
+
+    cbar = fig.colorbar(sm, ax=ax)
+    cbar.set_label(r"$\big|\varepsilon-1\big|$")
+    cbar.ax.tick_params(labelsize=25)
+
+    fig.savefig(os.path.join("figures","Fig00",filename), format='svg')
+    plt.show()
+
+plot_disimilarity(range(n_eps//2), r'$\varepsilon<1$', "Fig00-3.svg")
+plot_disimilarity(range(n_eps//2, n_eps), r'$\varepsilon>1$', "Fig00-4.svg")
 
