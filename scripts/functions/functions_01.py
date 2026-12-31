@@ -31,12 +31,12 @@ def Disimilarity_all_nodes(sol_ref, sol_pert, mu, N):
     return D_global
 
 
-def kuramotomlayers(t, theta_flat, A_list, B, mu):
+def kuramotomlayers(t, theta_flat, A_list, A_inter, mu):
     """
     Vectorized Kuramoto for multiplex.
     theta_flat: length mu*N
     A_list: list of mu matrices (N,N)
-    B: (mu,mu) interlayer coupling
+    A_inter: among-layer coupling
     """
     N = len(theta_flat) // mu
     theta = theta_flat.reshape((mu, N))   # (mu, N)
@@ -56,7 +56,7 @@ def kuramotomlayers(t, theta_flat, A_list, B, mu):
         for n in range(mu):
             if n == m:
                 continue
-            inter += B[m, n] * np.sin(theta[n] - theta[m])  # vector over nodes
+            inter += A_inter[m, n] * np.sin(theta[n] - theta[m])  # vector over nodes
         dtheta[m] += inter
 
     return dtheta.flatten()

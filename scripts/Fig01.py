@@ -16,6 +16,7 @@ plt.rcParams.update({
 })
 
 from functions.functions_01 import Disimilarity_all_nodes, kuramotomlayers
+from functions.functions_drawing import plot_disimilarity
 
 
 # -----------------------
@@ -36,11 +37,10 @@ n_nodes=2
 m_layers=2
 T_nodes = n_nodes * m_layers
 
-A_inter = np.array([[0, 1], [1, 0]])
-A_intra = np.array([[1, 0], [0, 1]])
+A_intra = np.array([[0, 1], [1, 0]]) # inlayer coupling
+A_inter = np.array([[0, 1], [1, 0]]) # among-layer coupling
 
 # system mod
-
 eps_values = np.linspace(0, 2, 31) # values of epsilon that we will use to run the system
 n_eps = len(eps_values)
 
@@ -61,11 +61,11 @@ for i,eps in enumerate(eps_values):
     #    eps = eps_values[i]
 
     # MATRICES de acoplamiento intra-capa
-    A_inter_mod = np.array([[0.0, eps],
+    A_intra_mod = np.array([[0.0, eps],
                     [eps, 0.0]])
 
-    MA = [A_inter.copy(), A_inter.copy()]
-    MA_mod  = [A_inter_mod.copy(), A_inter.copy()]
+    MA = [A_intra.copy(), A_intra.copy(), A_intra.copy()]
+    MA_mod  = [A_intra_mod.copy(), A_intra.copy(), A_intra.copy()]
 
     for n in range(T_nodes):
         # cond. inicial: todo 0 excepto la posición n
@@ -88,57 +88,42 @@ D_max = np.max(Disimilarity_all, axis=2)
 D_max_idx = np.argmax(Disimilarity_all, axis=2)
 Tau_max = t_eval[D_max_idx]
 
-# figures phases
-figsettings1 = {"xlim":(0,t_span[1]), "ylim":(0,theta_0),
-               "xlabel":r"$t$",}
+# # figures phases
+# figsettings1 = {"xlim":(0,t_span[1]), "ylim":(0,theta_0),
+#                "xlabel":r"$t$",}
 
-fig,ax = plt.subplots(1, 1)
-for n in range(T_nodes):
-    ax.plot(sol.t, sol.y[n], label=f"Node {n+1}")
-    ax.set(**figsettings1)
-    ax.set_ylabel(r"$\theta_n^m(t)$")
-    plt.savefig(os.path.join("figures","Fig01","Fig01-1.svg"), dpi=300, bbox_inches='tight')
-plt.show()
+# fig,ax = plt.subplots(1, 1)
+# for n in range(T_nodes):
+#     ax.plot(sol.t, sol.y[n], label=f"Node {n+1}")
+#     ax.set(**figsettings1)
+#     ax.set_ylabel(r"$\theta_n^m(t)$")
+#     plt.savefig(os.path.join("figures","Fig01","Fig01-1.svg"), dpi=300, bbox_inches='tight')
+# plt.show()
 
 
-fig,ax = plt.subplots(1, 1,)
-for n in range(T_nodes):
-    ax.plot(sol_mod.t, sol_mod.y[n], label=f"Node {n+1}")
-    ax.set(**figsettings1)
-    ax.set_ylabel(r"$\theta_n^m(t)$")
-    plt.savefig(os.path.join("figures","Fig01","Fig01-2.svg"), dpi=300, bbox_inches='tight')
-plt.show()
+# fig,ax = plt.subplots(1, 1,)
+# for n in range(T_nodes):
+#     ax.plot(sol_mod.t, sol_mod.y[n], label=f"Node {n+1}")
+#     ax.set(**figsettings1)
+#     ax.set_ylabel(r"$\theta_n^m(t)$")
+#     plt.savefig(os.path.join("figures","Fig01","Fig01-2.svg"), dpi=300, bbox_inches='tight')
+# plt.show()
 
 # figures dissimilarity
-figsettings2 = {"xlim":(0.01,t_span[1]), "ylim":(0,0.6),
+figsettings2 = {"xlim":(0.01,t_span[1]), "ylim":(0,0.3),
                "xlabel":r"$t$",}
 
-cmap = plt.get_cmap("viridis")
-norm_eps = mpl.colors.Normalize(vmin=0, vmax=abs(eps_values.max()-1))
+cmap = plt.get_cmap("coolwarm")
+norm_eps = mpl.colors.Normalize(vmin=0, vmax=abs(eps_values.max()))
 sm = mpl.cm.ScalarMappable(norm=norm_eps, cmap=cmap)
 
+fig = plt.figure(figsize=(10, 4), layout="constrained")
+gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 0.06])
+axes = [fig.add_subplot(gs[i]) for i in range(2)]
+cax = fig.add_subplot(gs[2])
 
-def plot_disimilarity(i_range,n,text,filename):
+plot_disimilarity(axes[0], t_eval, Disimilarity_all, eps_values, 0, 2, sm=sm, settings=figsettings2)
+plot_disimilarity(axes[1], t_eval, Disimilarity_all, eps_values, 2, 2, sm=sm, settings=figsettings2,colorbar=True, cbar_ax=cax)
 
-
-    fig, ax = plt.subplots(figsize=(9,5))
-    for i in i_range:
-
-        color = sm.to_rgba(abs(eps_values[i]-1))
-
-        M1=(Disimilarity_all[i, n, :])   
-        ax.semilogx(t_eval, M1, color=color, lw=1.4) #The PLOT IS HERE   
-
-    ax.text(2.5,0.12,text,fontsize=25)
-    ax.set(**figsettings2)
-    ax.set(ylabel=r"$\overline{{\mathcal{{D}}}}_{1}^{1}(t)$")
-
-
-    #fig.savefig(os.path.join("figures","Fig01",filename), format='svg')
-    plt.show()
-
-plot_disimilarity(range(n_eps//2), 0, r'$\varepsilon<1$', "Fig01-3.svg")
-plot_disimilarity(range(n_eps//2, n_eps), 0, r'$\varepsilon>1$', "Fig01-4.svg")
-
-print(len(eps_values))
-print(eps_values.shape)
+plt.savefig(os.path.join("figures","Fig01","Fig01-3.svg"),transparent=True, dpi=400,)
+plt.show()

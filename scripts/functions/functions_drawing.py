@@ -1,5 +1,52 @@
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
 from matplotlib.patches import Polygon
 import os
+
+def plot_disimilarity(ax, t_eval, D, eps_values, n, m, *,
+                      sm, eps_range=None, settings=None, label=None,
+                      text='', text_xy=(2.5, 0.12), lw=1.4,
+                      colorbar=False, cbar_ax=None, cbar_kw=None):
+    """Dissimilarity family D_s^m(t; eps) on a caller-supplied axes.
+
+    ax         : target axes (layout is the caller's business)
+    t_eval     : (T,) time grid
+    D          : (n_eps, NM, T) dissimilarity array
+    eps_values : (n_eps,) values of epsilon
+    n          : flat index of the perturbed oscillator
+    m          : layer label (1-based) used in the ylabel
+    sm         : ScalarMappable with the cmap/norm
+    eps_range  : indices of eps_values to draw (default: all)
+    settings   : dict passed to ax.set (xlim, ylim, xlabel, ...)
+    label      : ylabel override
+    colorbar   : True -> attach a colorbar to this axes
+    cbar_ax    : an axes to use as the colorbar (takes precedence over colorbar=True)
+    """
+    if eps_range is None:
+        eps_range = range(len(eps_values))
+    if settings:
+        ax.set(**settings)
+
+    for i in eps_range:
+        ax.semilogx(t_eval, D[i, n, :], color=sm.to_rgba(eps_values[i]), lw=lw)
+
+    ax.set_ylabel(label if label is not None
+                  else rf"$\overline{{\mathcal{{D}}}}^{{{m}}}(t)$")
+    if text:
+        ax.text(*text_xy, text, fontsize=25)
+
+    cbar = None
+    if cbar_ax is not None:
+        kw = {"label": r"$\varepsilon$"}
+        kw.update(cbar_kw or {})
+        cbar = ax.figure.colorbar(sm, cax=cbar_ax, **kw)
+    elif colorbar:
+        kw = {"label": r"$\varepsilon$", "orientation": "vertical",
+              "pad": 0.02, "aspect": 30}
+        kw.update(cbar_kw or {})
+        cbar = ax.figure.colorbar(sm, ax=ax, **kw)
+    return cbar
 
 def draw_multilayer(ax, layers, pos, skew=(0.8, 0.4), gap=0.5,
                     modified=(), node_size=7, lw=1.6):

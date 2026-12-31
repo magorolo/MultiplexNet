@@ -36,8 +36,8 @@ n_nodes=2
 m_layers=2
 T_nodes = n_nodes * m_layers
 
-A_inter = np.array([[0, 1], [1, 0]])
-A_intra = np.array([[1, 0], [0, 1]])
+A_intra = np.array([[0, 1], [1, 0]]) # inlayer coupling
+A_inter = np.array([[0, 1], [1, 0]]) # among-layer coupling
 
 # system mod
 
@@ -58,11 +58,11 @@ for i,eps in enumerate(eps_values):
 #    eps = eps_values[i]
 
     # MATRICES de acoplamiento intra-capa
-    A_inter_mod = np.array([[0.0, eps],
+    A_intra_mod = np.array([[0.0, eps],
                     [eps, 0.0]])
 
-    MA = [A_inter.copy(), A_inter.copy()]
-    MA_mod  = [A_inter_mod.copy(), A_inter.copy()]
+    MA = [A_intra.copy(), A_intra.copy()]
+    MA_mod  = [A_intra_mod.copy(), A_intra.copy()]
 
     for n in range(T_nodes):
         # cond. inicial: todo 0 excepto la posición n
@@ -128,6 +128,6 @@ def plot_disimilarity(i_range,n,m,text,filename):
     plt.show()
 
 plot_disimilarity(range(n_eps),0,1, r'', "Fig00-3.svg")
-plot_disimilarity(range(n_eps),3,2, r'', "Fig00-4.svg")
+#plot_disimilarity(range(n_eps),3,2, r'', "Fig00-4.svg")
 
 
